@@ -6,18 +6,25 @@ op() {
 }
 
 paseo() {
-    local usage='paseo status    查看电脑上的 Paseo 状态
-paseo start     启动电脑上的 Paseo 后台
-paseo stop      停止电脑上的 Paseo 后台'
+    local remote='C:\Users\xaido\bin\paseo.cmd'
+    local tty=-T arg trailing
+    if [[ $# -eq 0 ]]; then
+        set -- --help
+    fi
+    if [[ -t 0 && -t 1 ]]; then
+        tty=-t
+    fi
 
-    case "$#:${1-}" in
-        0:) printf '%s\n' "$usage" ;;
-        1:status|1:start|1:stop)
-            ssh -T win "D:\\Paseo\\resources\\bin\\paseo.cmd daemon $1"
-            ;;
-        *)
-            printf '%s\n' "$usage" >&2
-            return 2
-            ;;
-    esac
+    # SSH sends one command string; quote each argument for Windows cmd.exe.
+    for arg; do
+        case "$arg" in
+            *[\"%!]*|*$'\r'*|*$'\n'*)
+                printf '%s\n' 'Paseo argument contains a character that cannot be forwarded safely. Run the command after ssh win instead.' >&2
+                return 2
+                ;;
+        esac
+        trailing=${arg##*[!\\]}
+        remote+=" \"$arg$trailing\""
+    done
+    ssh "$tty" win "$remote"
 }
