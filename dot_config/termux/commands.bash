@@ -5,6 +5,10 @@ op() {
     ssh -t win 'powershell.exe -NoLogo -NoExit -Command "psmux new -A -s WIN"'
 }
 
+uuyc() {
+    ssh -T win uuyc
+}
+
 fwd() {
     if (( $# < 1 || $# > 2 )); then
         printf '%s\n' 'Usage: fwd <local-port> [remote-port]' >&2
@@ -23,7 +27,7 @@ fwd() {
 }
 
 paseo() {
-    local remote='C:\Users\xaido\bin\paseo.cmd'
+    local remote=paseo
     local tty=-T arg trailing
     if [[ $# -eq 0 ]]; then
         set -- --help
